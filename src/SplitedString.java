@@ -85,13 +85,4 @@ public class SplitedString {
 		
 		return new SplitedString(piecesArray);
 	}
-	
-	public static void main(String[] args) {
-
-		final String string = "Emilio";
-		
-		for (SplitedString a : getPiecesFromString(string)) {
-			System.out.println(a.getSpacedString());
-		}
-	}
 }
