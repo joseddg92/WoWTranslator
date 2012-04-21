@@ -44,6 +44,10 @@ public class SplitedString {
 		return ((SplitedString) o).pieces == this.pieces;
 	}
 	
+	public boolean equalsString(String string) {
+		return string.equals(getString());
+	}
+	
 	public static Vector<SplitedString> getPiecesFromString(String string) {
 		int n = string.length();
 		boolean spaces[] = new boolean[n-1];
