@@ -109,7 +109,9 @@ public class LanguageTranslator {
 		for (String tryy : getSimilarStrings(originalString)) {
 			String oneTry[] = translateByParts(tryy);
 			if (oneTry != null) {
-				retValue.add(oneTry);
+				if (!retValue.contains(oneTry)) {
+					retValue.add(oneTry);
+				}
 			}
 		}
 		return retValue;
