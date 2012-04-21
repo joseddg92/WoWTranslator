@@ -73,7 +73,7 @@ public class Main {
 			String allianceWords[] = allianceReader.nextLine().split(" ");
 			auxTranslator.addTraduction(hordeWords[hordeWords.length-1], allianceWords[allianceWords.length-1]);
 		}
-		ObjectOutputStream writeStream = new ObjectOutputStream(new FileOutputStream(new File(AtoH)));
+		ObjectOutputStream writeStream = new ObjectOutputStream(new FileOutputStream(new File(HtoA)));
 		writeStream.writeObject(auxTranslator.getDictionaryCopy());
 		writeStream.close();
 		
@@ -88,7 +88,7 @@ public class Main {
 			String allianceWords[] = allianceReader.nextLine().split(" ");
 			auxTranslator.addTraduction(allianceWords[allianceWords.length-1],hordeWords[hordeWords.length-1]);
 		}
-		writeStream = new ObjectOutputStream(new FileOutputStream(new File(HtoA)));
+		writeStream = new ObjectOutputStream(new FileOutputStream(new File(AtoH)));
 		writeStream.writeObject(auxTranslator.getDictionaryCopy());
 		writeStream.close();
 	}
