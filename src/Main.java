@@ -7,6 +7,11 @@ import java.util.Vector;
 
 public class Main {
 	public static void main(String[] args) {	
+		
+		for (String a : LanguageTranslator.getSimilarStrings("llamo")) {
+			System.out.println(a);
+		}
+		//System.exit(1);
 		LanguageTranslator hordeToAlliance = LanguageTranslator.getHordeToAlliance();
 		LanguageTranslator allianceToHorde = LanguageTranslator.getAllianceToHorde();
 		
@@ -38,7 +43,7 @@ public class Main {
 					System.out.println("\tNo translation founded for " + stringToTranslate + " :(");
 				} else {
 					for (String[] test : result) {
-						String translateAnotation = "\t[H] " + stringToTranslate + ": " + test[1] + " --> " + test[0];
+						String translateAnotation = "\t[-] " + stringToTranslate + ": " + test[1] + " --> " + test[0];
 						System.out.println(translateAnotation);
 					}
 				}
