@@ -10,6 +10,9 @@ public class LanguageTranslator {
 
 	private Map<String,String> dictionary;
 	
+	private static final int MIN_CHAR_TO_DEL_CHARS = 4;
+	private static final int MAX_CHAR_TO_ADD_CHARS = 8;
+	
 	static private LanguageTranslator hordeToAlliance;
 	static private LanguageTranslator allianceToHorde;
 	
@@ -31,7 +34,7 @@ public class LanguageTranslator {
 		    allianceToHorde = new LanguageTranslator(is);
 		} catch (Exception e) {
 			System.out.println("Error trying to load dictionaries: " + e.getMessage());
-			//System.out.println("If you have compiled this program, make sure that you place .db files in the smae directory that .class (NOT .java) files");
+			System.out.println("If you have compiled this program, make sure that you place .db files in the smae directory that .class (NOT .java) files");
 			System.out.println();
 			System.out.println("Press key to exit.");
 			(new Scanner(System.in)).nextLine();
@@ -72,30 +75,20 @@ public class LanguageTranslator {
 	}
 	
 	public boolean canTranslateByParts(String string) {
-		Vector<SplitedString> waysToTranslate = SplitedString.getPiecesFromString(string);
-		
-		for (SplitedString tryy : waysToTranslate) {
-			boolean posible = true;
-			for (String piece : tryy.getPieces()) {
-				posible = posible && canTranslateExact(piece);
-				if (!posible) {
-					break;
+		tryloop:
+			for (SplitedString possibleString : SplitedString.getPiecesFromString(string)) {
+				for (String piece : possibleString.getPieces()) {
+					if (!canTranslateExact(piece)) {
+						continue tryloop;
+					}
 				}
-			}
-			if (posible) {
 				return true;
 			}
-		}
-		
 		return false;
 	}
 	
 	public String translateExact(String originalString) {
-		if (!canTranslateExact(originalString)) {
-			return null;
-		} else {
-			return dictionary.get(originalString);
-		}
+		return dictionary.get(originalString);
 	}
 	
 	public Vector<String[]> translateByPartsHardly(String originalString) {
@@ -104,12 +97,10 @@ public class LanguageTranslator {
 		String firstTry[] = translateByParts(originalString) ;
 		if (firstTry != null) {
 			retValue.add(firstTry);
-		}
-		
-		for (String tryy : getSimilarStrings(originalString)) {
-			String oneTry[] = translateByParts(tryy);
-			if (oneTry != null) {
-				if (!retValue.contains(oneTry)) {
+		} else {		
+			for (String tryy : getSimilarStrings(originalString)) {
+				String oneTry[] = translateByParts(tryy);
+				if (oneTry != null && !retValue.contains(oneTry)) {
 					retValue.add(oneTry);
 				}
 			}
@@ -118,34 +109,28 @@ public class LanguageTranslator {
 	}
 	
 	public String[] translateByParts(String originalString) {
-		if (!canTranslateByParts(originalString)) {
-			return null;
-		} else {
-			
-			String retValue[] = new String[2];
-			Vector<SplitedString> waysToTranslate = SplitedString.getPiecesFromString(originalString);
-
-			for (SplitedString tryy : waysToTranslate) {
-				boolean posible = true;
-				for (String piece : tryy.getPieces()) {
-					posible = posible && canTranslateExact(piece);
-					if (!posible) {
-						break;
-					}
-				}
-				if (posible) {
-					retValue[0] = tryy.getSpacedString();
-					
-					retValue[1] = "";
-					for (String piece : tryy.getPieces()) {
-						retValue[1] = retValue[1] + translateExact(piece) + " ";
-					}
-					
-					return retValue;
+		
+		for (SplitedString possibleString : SplitedString.getPiecesFromString(originalString)) {
+			boolean posible = true;
+			for (String piece : possibleString.getPieces()) {
+				posible = posible && canTranslateExact(piece);
+				if (!posible) {
+					break;
 				}
 			}
-			throw new RuntimeException("Imposible to translate by parts, although canTranslateByParts returned true :( ");
+			if (posible) {
+				String retValue[] = new String[2];
+				retValue[0] = possibleString.getSpacedString();
+				retValue[1] = "";
+				
+				for (String piece : possibleString.getPieces()) {
+					retValue[1] = retValue[1] + translateExact(piece) + " ";
+				}
+				
+				return retValue;
+			}
 		}
+		return null;
 	}
 	
 	public static LanguageTranslator getAllianceToHorde() {
@@ -159,13 +144,13 @@ public class LanguageTranslator {
 	public static Vector<String> getSimilarStrings(String original) {
 		Vector<String> retValue = new Vector<String>();
 		
-		if (original.length()>5) {
+		if (original.length() >= MIN_CHAR_TO_DEL_CHARS) {
 			for (int i=0; i<original.length();i++) {
 				retValue.add(original.substring(0,i) + original.substring(i+1,original.length()));
 			}
 		}
 		
-		if (original.length() > 3) {
+		if (original.length() < MAX_CHAR_TO_ADD_CHARS ) {
 			for (int i=0; i<original.length(); i++) {
 				for (int character=97; character<123; character++) {
 					retValue.add(original.substring(0,i) + String.valueOf((char) character) + original.substring(i,original.length()));
@@ -176,9 +161,7 @@ public class LanguageTranslator {
 		Vector<Integer> permutableIndexes = new Vector<Integer>();
 		
 		for (int i=0; i< original.length(); i++) {
-			if (original.charAt(i) == 'c' || original.charAt(i) == 'k') {
-				permutableIndexes.add(i);
-			} else if (original.charAt(i) == 'b' || original.charAt(i) == 'v') {
+			if (original.charAt(i) == 'c' || original.charAt(i) == 'k' || original.charAt(i) == 'b' || original.charAt(i) == 'v') {
 				permutableIndexes.add(i);
 			}
 		}
@@ -200,18 +183,18 @@ public class LanguageTranslator {
 			
 			retValue.add(similarString);
 			
-			if (similarString.length()>4) {
+			if (similarString.length() >= MIN_CHAR_TO_DEL_CHARS) {
 				for (int k=0; k<similarString.length();k++) {
 					retValue.add(similarString.substring(0,k) + similarString.substring(k+1,similarString.length()));
 				}
 			}
-			
-			for (int k=0; k<similarString.length(); k++) {
-				for (int character=97; character<123; character++) {
-					retValue.add(similarString.substring(0,k) + String.valueOf((char) character) + similarString.substring(k,similarString.length()));
+			if (original.length() < MAX_CHAR_TO_ADD_CHARS ) {
+				for (int k=0; k<similarString.length(); k++) {
+					for (int character=97; character<123; character++) {
+						retValue.add(similarString.substring(0,k) + String.valueOf((char) character) + similarString.substring(k,similarString.length()));
+					}
 				}
 			}
-			
 			
 		}
 		
@@ -219,28 +202,30 @@ public class LanguageTranslator {
 	}
 	
 	private static String replaceIndex(int index,String original) {
-		Character newChar;
+		Character newChar = null;
+		
 		switch (original.charAt(index)) {
-		case 'k':
-			newChar = 'c';
-			break;
-		case 'c':
-			newChar = 'k';
-			break;
-		case 'b':
-			newChar = 'v';
-			break;
-		case 'v':
-			newChar = 'b';
-			break;
-		default:
-			newChar = null;
-			break;
-		}
-		if (newChar != null) {
-			
+			case 'k':
+				newChar = 'c';
+				break;
+			case 'c':
+				newChar = 'k';
+				break;
+			case 'b':
+				newChar = 'v';
+				break;
+			case 'v':
+				newChar = 'b';
+				break;
+			default:
+				newChar = null;
+				break;
 		}
 		
-		return original.substring(0,index) + newChar.toString() + original.substring(index+1,original.length());
+		if (newChar == null) {
+			return original;
+		} else {
+		     return original.substring(0,index) + newChar.toString() + original.substring(index+1,original.length());
+		}
 	}
 }
